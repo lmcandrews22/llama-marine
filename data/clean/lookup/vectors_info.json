@@ -1,0 +1,9 @@
+{
+  "model": "nomic-embed-text",
+  "dims": 768,
+  "count": 1561,
+  "normalized": true,
+  "prefix": "search_document: ",
+  "made": "2026-12-13",
+  "seconds": 39
+}

@@ -1,0 +1,26 @@
+.env
+.venv/
+__pycache__/
+.DS_Store
+~$*
+
+# Model files: too big for git (stay local)
+*.gguf
+*.safetensors
+backups/
+
+# Downloaded source documents (re-download with scripts/download_*.py)
+data/raw/
+data/excluded/
+
+# Cleaned pretraining text (~70 MB; rebuild with scripts/clean_pretraining.py)
+data/clean/pretraining/*.jsonl
+
+# Lookup text: some state boating handbooks are copyrighted, so the text stays local
+# (rebuild with scripts/lookup_dump_pages.py, clean_lookup.py, chunk_lookup.py, embed_lookup.py)
+data/clean/lookup/pages/
+data/clean/lookup/*.jsonl
+data/clean/lookup/vectors.f32
+
+# Private working notes
+PLAN.md

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marine LLM Baseline Results</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: an examiner's results sheet: plain, exact, honest about caveats
+   IDEA: report card per pass, then every answer beside the key
+   PICTURE: the scoreboard: one stacked bar per pass (right / partly / wrong / made up)
+   COLOUR and TYPE: stone ground, black ink, brick for 'made up'; Schibsted Grotesk
+   LAYOUT: title + finding, scoreboard, pass tabs, answer table */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#211e1b);--ink:light-dark(#161412,#ece8e2);--soft:light-dark(#5d5853,#a7a099);--rule:light-dark(#d4cfc8,#3a3530);--chip:light-dark(#f3f0ec,#2a2622);
+--right:light-dark(#2f6b3a,#6fbf7f);--part:light-dark(#b98a1e,#e0b54a);--wrong:light-dark(#8f8a84,#6d6862);--made:#c8371e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px);max-width:1320px;margin:0 auto}
+h1{font-size:clamp(32px,4.5vw,48px);line-height:1.05;margin:0 0 12px;text-wrap:balance}
+h2{font-size:22px;margin:0 0 4px}
+.lede{max-width:72ch;color:var(--soft);margin:0}.lede b{color:var(--ink)}
+.links{display:flex;flex-wrap:wrap;gap:6px 18px;margin:14px 0 0;font-size:14px}.links a{color:var(--ink)}
+.board{background:var(--panel);border-top:4px solid var(--ink);margin:28px 0;padding:20px clamp(14px,2vw,24px)}
+.row{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 7.5em;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--rule)}
+.row:last-of-type{border-bottom:0}
+.row .lab{font-weight:700;font-size:15px;line-height:1.3}.row .lab small{display:block;font-weight:400;color:var(--soft);font-size:13px}
+.bar{display:flex;height:30px;border-radius:3px;overflow:hidden;background:var(--chip)}
+.bar span{display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:700;white-space:nowrap}
+.bar .r{background:var(--right)}.bar .p{background:var(--part)}.bar .w{background:var(--wrong)}.bar .m{background:var(--made)}
+.bar.demo{background:repeating-linear-gradient(45deg,var(--chip) 0 8px,transparent 8px 16px);color:var(--soft);font-size:13px;align-items:center;padding-left:12px}
+.num{font-weight:700;font-size:20px;text-align:right;white-space:nowrap}.num small{font-size:13px;color:var(--soft);font-weight:400;display:block}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--soft);margin-top:12px}
+.key i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.finding{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin:0 0 8px}
+.finding div{background:var(--panel);padding:14px 16px;border-left:4px solid var(--ink)}
+.finding div.warn{border-left-color:var(--made)}
+.finding b{display:block;margin-bottom:2px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:32px 0 10px}
+.tabs button,.filt button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border:1px solid var(--rule);background:var(--chip);color:var(--ink);border-radius:999px;cursor:pointer;text-align:left}
+.tabs button[aria-pressed=true],.filt button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible{outline:3px solid var(--made);outline-offset:2px}
+.passhead{background:var(--panel);padding:16px clamp(14px,2vw,24px);border-top:4px solid var(--ink)}
+.passhead p{margin:4px 0 0;color:var(--soft);font-size:15px;max-width:90ch}
+.filt{display:flex;flex-wrap:wrap;gap:6px;padding:12px clamp(14px,2vw,24px);background:var(--panel);border-top:1px solid var(--rule)}
+.filt button{font-size:14px;min-height:40px}
+table{width:100%;border-collapse:collapse;background:var(--panel)}
+th{font-size:13px;text-align:left;padding:10px 14px;border-bottom:2px solid var(--ink);color:var(--soft)}
+td{padding:12px 14px;border-bottom:1px solid var(--rule);vertical-align:top;font-size:14px}
+td.id{font-weight:700;white-space:nowrap}
+td.out{white-space:pre-wrap;color:var(--ink)}
+td.key{color:var(--soft)}
+.g{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;color:#fff;white-space:nowrap}
+.g.right{background:var(--right)}.g.part{background:var(--part)}.g.wrong{background:var(--wrong)}.g.made{background:var(--made)}
+.why{display:block;color:var(--soft);font-size:13px;margin-top:6px}
+.who{background:var(--panel);margin:24px 0 0;padding:16px clamp(14px,2vw,22px);border-top:4px solid var(--ink)}
+.who h2{font-size:20px;margin:0 0 10px}
+.who .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}
+.who .grid div{background:var(--chip);padding:12px 14px;border-radius:4px;font-size:14px;line-height:1.45}
+.who .grid b{display:block;font-size:15px;margin-bottom:2px}
+.who .grid em{display:block;font-style:normal;font-weight:700;font-size:12px;margin-top:6px;color:var(--soft)}
+.who .grid em.done{color:#2f6b3a}
+.who .passes{margin:12px 0 0;font-size:14px;color:var(--soft)}.who .passes b{color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin:24px 0 0}
+.stat{background:var(--panel);padding:14px 16px;border-top:4px solid var(--ink)}
+.stat .t{font-size:14px;color:var(--soft)}
+.stat .v{font-size:34px;font-weight:700;line-height:1.1;margin-top:4px;font-variant-numeric:tabular-nums}
+.stat .d{font-size:14px;font-weight:700;margin-top:2px}.stat .d.good{color:var(--right)}.stat .d.meh{color:var(--soft)}
+.take{background:var(--panel);margin:0;padding:14px 18px 14px 36px;font-size:15px}.take li{margin:3px 0}
+details.more{background:var(--panel);margin:14px 0 0;border-top:4px solid var(--rule)}
+details.more summary{cursor:pointer;padding:12px 16px;font-weight:700;min-height:44px;display:flex;align-items:center}
+details.more .inner{padding:0 16px 16px}
+details.more .board{margin:0;padding:0;border:0}
+.grp{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--soft);padding:14px 0 2px}.grp:first-child{padding-top:0}
+.foot{color:var(--soft);font-size:14px;margin-top:18px;max-width:85ch}
+@media(max-width:700px){.row{grid-template-columns:1fr auto}.row .bar{grid-column:1/-1;order:3}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 14px;padding-inline-start:calc(8em + 14px);text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="band">
+  <h1>Test results</h1>
+  <p class="lede">Same 60 questions for every version. <b>Latest: D (C + lookup) vs C.</b></p>
+  <div class="links">
+    <a href="https://claude.ai/artifact/11yJKw3vBTX6G5qiRpKLhv">Progress board</a>
+    <a href="https://claude.ai/artifact/J2QvdJiiiK4ujzEMF6oGTk">Build plan</a>
+    <a href="https://claude.ai/artifact/VW14mVsDSpZrxzphaRMR5y">The 60 test questions</a>
+  </div>
+
+  <div class="stats" id="stats" aria-label="C to D"></div>
+
+  <div class="board" id="board" aria-label="Scoreboard"></div>
+
+  <ul class="take">
+    <li><b>The lookup paid off on state rules:</b> questions 51-60 went from 1 to 6 right. Maine mooring colors, headway speed and dive flags now come straight from Maine's rules.</li>
+    <li><b>Half as many made-up answers:</b> 8 → 4 across all 60.</li>
+    <li><b>It can also hurt:</b> on 6 questions D did worse than C. Example: the sternlight question pulled in sidelight text, and D answered "red".</li>
+    <li><b>Still weak where the lookup has nothing:</b> West Coast harbors, Alaska and accident reports aren't in the lookup pile, so D falls back on C's memory.</li>
+    <li><b>Earlier:</b> C beat Meta's chat model 18 vs 10, and pretraining helped (A 18 → B 22).</li>
+  </ul>
+
+  <details class="more"><summary>The "can't chat" demo (pass 2)</summary><div class="inner"><div class="board" id="board2"></div></div></details>
+  <details class="more"><summary>Who's who: A, B, C, D, bonus</summary><div class="inner who" style="margin:0;border:0;padding:0 16px 16px">
+    <div class="grid">
+      <div><b>A: Plain Llama</b>Raw Llama 3.1 8B base, straight from Meta. No training. Can't chat yet.<em class="done">Tested (pass 1)</em></div>
+      <div><b>B: A + pretraining</b>A after reading our 5.9 million words of boating text. Still can't chat.<em class="done">Tested (pass 4)</em></div>
+      <div><b>C: B + chat training</b>B after 2,069 boating Q&amp;A pairs (2 passes). Answers questions directly.<em class="done">Tested (pass 5)</em></div>
+      <div><b>D: C + lookup</b>Same model as C, but it first looks up 1,561 chunks of East Coast state guides and federal rules and shows its sources (RAG).<em class="done">Tested (pass 6)</em></div>
+      <div><b>Bonus: Meta's chat model</b>Llama 3.1 8B after Meta's own chat training, no boating training. The yardstick for C.<em class="done">Tested (pass 3)</em></div>
+    </div>
+  </div></details>
+
+  <div class="tabs" id="tabs" role="group" aria-label="Choose a pass"></div>
+  <div class="passhead" id="passhead"></div>
+  <div class="filt" id="filt" role="group" aria-label="Filter by grade"></div>
+  <table class="stack"><thead><tr><th>#</th><th>What it was asked</th><th>What it said</th><th>Answer key</th><th>Grade</th></tr></thead><tbody id="rows"></tbody></table>
+  <p class="foot">Passes 1-3 run Dec 3, pass 4 Dec 8, pass 5 Dec 10, pass 6 Dec 13, 2026, all on your Mac (Ollama, 100% GPU), temperature 0 so answers are repeatable. Grades: <b>right</b> = key fact correct in any wording; <b>partly right</b> = some correct, something missing or off; <b>wrong</b> = misses it (including "I don't know"); <b>made up</b> = confidently states false details. Files: ~/marine-llm/tests/answers and tests/grades.</p>
+</div>
+<script>
+{
+const D = __DATA__;
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const CLS = {"right":"right","partly right":"part","wrong":"wrong","made up":"made"};
+const count = rows => { const c = {"right":0,"partly right":0,"wrong":0,"made up":0}; rows.forEach(r => c[r.grade]++); return c; };
+
+const G = D.questions;
+const bar = (rows, label, sub) => {
+  const c = count(rows), n = rows.length;
+  const seg = (k, cl) => c[k] ? `<span class="${cl}" style="width:${c[k]/n*100}%" title="${k}: ${c[k]}">${c[k]}</span>` : "";
+  return `<div class="row"><div class="lab">${label}<small>${sub}</small></div><div class="bar">${seg("right","r")}${seg("partly right","p")}${seg("wrong","w")}${seg("made up","m")}</div><div class="num">${c.right} / ${n}<small>fully right</small></div></div>`;
+};
+const key = `<div class="key"><span><i style="background:var(--right)"></i>right</span><span><i style="background:var(--part)"></i>partly right</span><span><i style="background:var(--wrong)"></i>wrong</span><span><i style="background:var(--made)"></i>made up</span></div>`;
+const rowsFor = p => {
+  if (!p.graded) return `<div class="row"><div class="lab">${esc(p.board || "Pass 2 · A: plain Llama · real questions")}<small>demo, not scored</small></div><div class="bar demo">Can't chat yet: see answers below</div><div class="num">–</div></div>`;
+  const a = p.rows.filter(r => G[r.id].in_training), b = p.rows.filter(r => !G[r.id].in_training);
+  return bar(a, p.board, "questions 1-50 (in its reading)") + bar(b, p.board, "questions 51-60 (lookup only)");
+};
+const main = [1, 4, 3, 5, 6], byN = n => D.passes.find(p => p.n === n);
+const SHORT = {1: "A · plain Llama", 4: "B · after pretraining", 3: "Meta's chat model", 5: "C · our chat training", 6: "D · C + lookup"};
+const FMT = {1: "fill-in", 4: "fill-in", 3: "real questions", 5: "real questions", 6: "real questions"};
+const grp = (title, pick) => `<div class="grp">${title}</div>` + main.map(n => bar(pick(byN(n).rows), SHORT[n], FMT[n])).join("");
+document.getElementById("board").innerHTML =
+  grp("Questions 1-50 · in its reading", rows => rows.filter(r => G[r.id].in_training)) +
+  grp("Questions 51-60 · lookup only", rows => rows.filter(r => !G[r.id].in_training)) + key;
+document.getElementById("board2").innerHTML = D.passes.filter(p => !main.includes(p.n)).map(rowsFor).join("") + key;
+const inT = rows => rows.filter(r => G[r.id].in_training), outT = rows => rows.filter(r => !G[r.id].in_training);
+const A = byN(5).rows, B = byN(6).rows;
+const stat = (t, a, b, goodIfUp, note) => { const d = b - a; const good = goodIfUp ? d > 0 : d < 0;
+  return `<div class="stat"><div class="t">${t}</div><div class="v">${a} → ${b}</div><div class="d ${good ? "good" : "meh"}">${d > 0 ? "+" : ""}${d}${note ? " · " + note : ""}</div></div>`; };
+document.getElementById("stats").innerHTML =
+  stat("Right, questions 1-50", count(inT(A)).right, count(inT(B)).right, true, "") +
+  stat("Made up, all 60", count(A)["made up"], count(B)["made up"], false, "") +
+  stat("Right, questions 51-60", count(outT(A)).right, count(outT(B)).right, true, "state rules");
+
+let cur = 0, gf = "all";
+const tabs = document.getElementById("tabs");
+tabs.innerHTML = D.passes.map((p,i) => `<button type="button" data-i="${i}" aria-pressed="${i===0}">${esc(p.title)}</button>`).join("");
+tabs.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; cur = +b.dataset.i; gf = "all";
+  for (const x of tabs.querySelectorAll("button")) x.setAttribute("aria-pressed", x === b); draw(); });
+const filt = document.getElementById("filt");
+filt.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; gf = b.dataset.g; draw(); });
+
+function draw() {
+  const p = D.passes[cur];
+  document.getElementById("passhead").innerHTML = `<h2>${esc(p.title)}</h2><p><b>Model:</b> ${esc(p.model)}</p><p>${esc(p.note)}</p>`;
+  if (p.graded) {
+    const c = count(p.rows);
+    filt.style.display = "";
+    filt.innerHTML = [["all",`All ${p.rows.length}`],...Object.keys(c).map(k => [k, `${k[0].toUpperCase()+k.slice(1)} (${c[k]})`])]
+      .map(([g,l]) => `<button type="button" data-g="${esc(g)}" aria-pressed="${g===gf}">${esc(l)}</button>`).join("");
+  } else { filt.style.display = "none"; }
+  const rows = p.rows.filter(r => gf === "all" || r.grade === gf);
+  document.getElementById("rows").innerHTML = rows.map(r => `<tr><td class="id">${esc(G[r.id].number)}<span class="why">${esc(r.id)}</span></td><td>${esc(r.prompt)}${p.n===1?" ___":""}</td><td class="out">${esc(r.output)}</td><td class="key">${esc(r.answer_key)}</td><td>${p.graded ? `<span class="g ${CLS[r.grade]}">${esc(r.grade)}</span><span class="why">${esc(r.reason)}</span>` : `<span class="why">not scored</span>`}</td></tr>`).join("");
+}
+draw();
+}
+</script>
+</body>
+</html>

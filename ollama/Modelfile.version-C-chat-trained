@@ -1,0 +1,17 @@
+# Version C: Version B + chat training (step 8).
+# The template below is the exact question/answer format it was trained on (see notebooks/train_chat.py).
+#
+# After the run, put the downloaded .gguf in this folder, rename it to version-C-chat-trained.gguf,
+# then run from this folder:
+#   ollama create marine-C-chat-trained -f Modelfile.version-C-chat-trained
+FROM ./version-C-chat-trained.gguf
+TEMPLATE """Below is a question from a boater or angler. Answer it clearly and briefly.
+
+### Question:
+{{ .Prompt }}
+
+### Answer:
+{{ .Response }}"""
+PARAMETER temperature 0
+PARAMETER stop "<|end_of_text|>"
+PARAMETER stop "### Question:"

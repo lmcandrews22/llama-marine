@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marine LLM Test Questions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a ruled exam sheet, calm and exact
+   IDEA: the answer key an examiner keeps: one big ruled table
+   PICTURE: the table itself, with topic tabs above it
+   COLOUR and TYPE: stone ground, black ink, brick accent; Schibsted Grotesk
+   LAYOUT: title + short note, topic tabs + search, then the table */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#ffffff,#211e1b);--ink:light-dark(#161412,#ece8e2);--soft:light-dark(#5d5853,#a7a099);--rule:light-dark(#d4cfc8,#3a3530);--accent:#c8371e;--chip:light-dark(#f3f0ec,#2a2622)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px);max-width:1320px;margin:0 auto}
+h1{font-size:clamp(32px,4.5vw,48px);line-height:1.05;margin:0 0 12px;text-wrap:balance;font-weight:700}
+.lede{max-width:70ch;color:var(--soft);margin:0 0 6px}
+.lede b{color:var(--ink)}
+.facts{display:flex;flex-wrap:wrap;gap:8px 28px;margin:18px 0 0;padding:0;list-style:none;font-size:15px}
+.facts li span{font-weight:700;font-size:22px;display:block;line-height:1.1}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:28px 0 14px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tabs button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border:1px solid var(--rule);background:var(--chip);color:var(--ink);border-radius:999px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs button:focus-visible,#q:focus-visible,.toggle:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#q{font:inherit;font-size:16px;min-height:44px;padding:0 14px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink);flex:1 1 220px;max-width:340px}
+.toggle{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink);cursor:pointer}
+.sheet{background:var(--panel);border-top:4px solid var(--ink);border-radius:2px}
+table{width:100%;border-collapse:collapse}
+th{font-size:13px;font-weight:700;text-align:left;padding:12px 14px;border-bottom:2px solid var(--ink);color:var(--soft)}
+td{padding:14px;border-bottom:1px solid var(--rule);vertical-align:top;font-size:15px}
+td.id{white-space:nowrap;font-weight:700;width:6.5em}
+td.fill{color:var(--soft);width:24%}
+td.fill i{font-style:normal;border-bottom:2px solid var(--accent);padding:0 1.2em}
+td.qn{width:24%;font-weight:500}
+td.src{color:var(--soft);font-size:13px;width:14%}
+.hidden-ans td.ans{color:transparent;text-shadow:0 0 8px var(--soft);user-select:none}
+tr.topic td{background:var(--chip);font-weight:700;font-size:14px;padding:10px 14px;border-bottom:1px solid var(--rule)}
+tr.topic small{font-weight:400;color:var(--soft);margin-left:8px}
+.tag{display:inline-block;font-size:12px;font-weight:700;color:var(--accent);margin-left:6px;white-space:nowrap}
+.empty{padding:28px 14px;color:var(--soft)}
+.who{background:var(--panel);margin:24px 0 0;padding:16px clamp(14px,2vw,22px);border-top:4px solid var(--ink)}
+.who h2{font-size:20px;margin:0 0 10px}
+.who .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}
+.who .grid div{background:var(--chip);padding:12px 14px;border-radius:4px;font-size:14px;line-height:1.45}
+.who .grid b{display:block;font-size:15px;margin-bottom:2px}
+.who .grid em{display:block;font-style:normal;font-weight:700;font-size:12px;margin-top:6px;color:var(--soft)}
+.who .grid em.done{color:#2f6b3a}
+.who .passes{margin:12px 0 0;font-size:14px;color:var(--soft)}.who .passes b{color:var(--ink)}
+.foot{color:var(--soft);font-size:14px;margin-top:18px;max-width:80ch}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;width:auto}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft);font-weight:400}.stack td:empty{display:none}.stack tr.topic td{padding-inline-start:0}.stack tr.topic td::before{content:none}.stack tr:not(.topic){border-bottom:1px solid var(--rule);padding-inline:14px}}
+@media (prefers-reduced-motion:no-preference){tbody tr{transition:background .15s}tbody tr:not(.topic):hover{background:var(--chip)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="band">
+  <h1>The 60 questions every version takes</h1>
+  <p class="lede"><b>Same exam, different students.</b> Plain Llama (A), after reading the boating text (B), after chat training (C), and with the website's lookup (D) all answer these exact questions. A and B get the fill-in-the-sentence form because they can't chat yet. The answer key is only for grading: the model never sees it, and these questions never go into training.</p>
+  <ul class="facts">
+    <li><span>60</span>questions</li>
+    <li><span>6</span>topics, 10 each</li>
+    <li><span>50</span>answerable from training text</li>
+    <li><span>10</span>lookup only (current rules)</li>
+  </ul>
+  <section class="who" aria-label="Who's who">
+    <h2>Who's who</h2>
+    <div class="grid">
+      <div><b>A: Plain Llama</b>Raw Llama 3.1 8B base, straight from Meta. No training. Can't chat yet.<em class="done">Tested (pass 1)</em></div>
+      <div><b>B: A + pretraining</b>A after reading our 5.9 million words of boating text. Still can't chat.<em>Next: step 7</em></div>
+      <div><b>C: B + chat training</b>B after about 3,000 boating Q&amp;A pairs. Answers questions like an expert.<em>Not built yet: step 8</em></div>
+      <div><b>D: C + lookup</b>Same model as C, but the website looks up current rules and shows sources (RAG).<em>Not built yet: step 9</em></div>
+      <div><b>Bonus: Meta's chat model</b>Llama 3.1 8B after Meta's own chat training, no boating training. The yardstick for C.<em class="done">Tested (pass 3)</em></div>
+    </div>
+    <p class="passes"><b>Passes are test runs.</b> Pass 1 = A on fill-ins (the official A score). Pass 2 = A asked real questions (demo of "can't chat", not scored). Pass 3 = the bonus model on real questions. A and B get fill-ins; C, D and the bonus get real questions.</p>
+  </section>
+  <div class="bar">
+    <div class="tabs" id="tabs" role="group" aria-label="Filter by topic"></div>
+    <input id="q" type="search" placeholder="Search questions and answers" aria-label="Search questions and answers">
+    <button class="toggle" id="toggle" type="button" aria-pressed="false">Hide answers</button>
+  </div>
+  <div class="sheet">
+    <table class="stack" id="tbl">
+      <thead><tr><th>#</th><th>ID</th><th>Fill-in (A, B)</th><th>Question (C, D)</th><th>Answer key</th><th>Source</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <p class="foot"><a href="https://claude.ai/artifact/U2omayCp2ZZ8S1V2HJrbtX" style="color:inherit">See the baseline results</a> · <a href="https://claude.ai/artifact/11yJKw3vBTX6G5qiRpKLhv" style="color:inherit">Progress board</a></p>
+  <p class="foot">Saved locally at <b>~/marine-llm/tests/questions.jsonl</b> (readable copy: questions.md). Every answer was checked against the sentence in its source document on Dec 3, 2026. Rules change; the lookup-only answers reflect the 2026 documents.</p>
+</div>
+<script>
+{
+const Q = __QUESTIONS__;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const topics = [...new Set(Q.map(q => q.topic))];
+const nice = t => t.charAt(0).toUpperCase() + t.slice(1);
+let topic = "all", term = "";
+const tabs = document.getElementById("tabs");
+tabs.innerHTML = [["all","All 60"], ...topics.map(t => [t, nice(t)])]
+  .map(([v,l]) => `<button type="button" data-t="${esc(v)}" aria-pressed="${v==="all"}">${esc(l)}</button>`).join("");
+tabs.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  topic = b.dataset.t;
+  for (const x of tabs.querySelectorAll("button")) x.setAttribute("aria-pressed", x === b);
+  draw();
+});
+document.getElementById("q").addEventListener("input", e => { term = e.target.value.trim().toLowerCase(); draw(); });
+const tg = document.getElementById("toggle");
+tg.addEventListener("click", () => {
+  const on = document.getElementById("tbl").classList.toggle("hidden-ans");
+  tg.setAttribute("aria-pressed", on); tg.textContent = on ? "Show answers" : "Hide answers";
+});
+function draw() {
+  const rows = document.getElementById("rows");
+  const hit = q => (topic === "all" || q.topic === topic) &&
+    (!term || [q.number,q.id,q.fill_in,q.question,q.answer,q.source].join(" ").toLowerCase().includes(term));
+  let html = "", last = null, n = 0;
+  for (const q of Q) {
+    if (!hit(q)) continue;
+    n++;
+    if (q.topic !== last) {
+      last = q.topic;
+      const lookup = !q.in_training;
+      html += `<tr class="topic"><td colspan="6">${esc(nice(q.topic))}<small>${esc(q.group)}: ${lookup ? "not in training, shows what the lookup adds" : "answer is in the training text"}</small></td></tr>`;
+    }
+    html += `<tr><td class="id">${esc(q.number)}</td><td class="id">${esc(q.id)}</td><td class="fill">${esc(q.fill_in)} <i></i></td><td class="qn">${esc(q.question)}</td><td class="ans">${esc(q.answer)}</td><td class="src">${esc(q.source)}</td></tr>`;
+  }
+  rows.innerHTML = n ? html : `<tr><td class="empty" colspan="6">No questions match that search.</td></tr>`;
+}
+draw();
+}
+</script>
+</body>
+</html>
