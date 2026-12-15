@@ -5,7 +5,7 @@ I took **Llama 3.1 8B** (Meta's base model) and turned it into a boating and fis
 pairs, and a **lookup step (RAG)** over 44 official East Coast boating guides and federal fishing rules.
 After every step, the model took the same 60-question test so I could see what each step actually changed.
 
-Everything is built on free, public data. GPU time was two short rentals on Lambda Cloud (pretraining: 63 minutes, $2.11).
+Everything is built on free, public data. Total GPU cost: **$3.83** on Lambda Cloud (pretraining $2.11 on an RTX A6000, chat training $1.72 on an A100).
 
 ## Results
 
