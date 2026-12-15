@@ -3,7 +3,7 @@
 #
 # After the run, put the downloaded .gguf in this folder, rename it to version-C-chat-trained.gguf,
 # then run from this folder:
-#   ollama create marine-C-chat-trained -f Modelfile.version-C-chat-trained
+#   ollama create llama-marine-C-chat -f Modelfile.version-C-chat-trained
 FROM ./version-C-chat-trained.gguf
 TEMPLATE """Below is a question from a boater or angler. Answer it clearly and briefly.
 

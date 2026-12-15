@@ -72,12 +72,12 @@ Every answer, grade and reason: [`tests/grades/`](tests/grades/) and the scorebo
 Needs [Ollama](https://ollama.com) and Python 3 (`pip install pypdf`).
 
 ```bash
-# Ask version D a question (needs the lookup built and marine-C-chat-trained in Ollama)
+# Ask version D a question (needs the lookup built and llama-marine-C-chat in Ollama)
 ollama pull nomic-embed-text
 python3 scripts/version_d.py "What's the minimum size for summer flounder in New Jersey?"
 
 # Run the 60-question test on any version
-python3 scripts/run_test.py marine-C-chat-trained my-run-C question   # A and B use fill_in
+python3 scripts/run_test.py llama-marine-C-chat my-run-C question   # A and B use fill_in
 python3 scripts/run_test_d.py my-run-D
 ```
 

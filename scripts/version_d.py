@@ -14,7 +14,7 @@ import json, pathlib, sys, urllib.request
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from search_lookup import search
 
-MODEL = "marine-C-chat-trained"
+MODEL = "llama-marine-C-chat"
 K = 3
 
 PROMPT = """Below is a question from a boater or angler, with reference text from official boating guides and fishing rules. Answer it clearly and briefly. Use the reference text if it answers the question. If it doesn't, answer from what you know.

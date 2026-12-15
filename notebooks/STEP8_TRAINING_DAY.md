@@ -30,7 +30,7 @@ Nothing here has been run yet. Rent the GPU only when you're ready.
 
 ## Back on the Mac
 - Move the `.gguf` to `ollama/` and rename it to `version-C-chat-trained.gguf`.
-- `ollama create marine-C-chat-trained -f Modelfile.version-C-chat-trained` (run from `ollama/`).
+- `ollama create llama-marine-C-chat -f Modelfile.version-C-chat-trained` (run from `ollama/`).
 - Test on the 60 real questions **only when you say go**.
 
 Expected cost: about $1–1.50.

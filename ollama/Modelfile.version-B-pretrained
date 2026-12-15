@@ -2,7 +2,7 @@
 # Can't chat yet (no chat training), so no chat template. Same settings as Version A's test.
 #
 # After the full run, put the downloaded .gguf in this folder, then run from this folder:
-#   ollama create marine-B-pretrained -f Modelfile.version-B-pretrained
+#   ollama create llama-marine-B-pretrained -f Modelfile.version-B-pretrained
 FROM ./version-B-pretrained.gguf
 PARAMETER temperature 0
 PARAMETER stop "<|end_of_text|>"

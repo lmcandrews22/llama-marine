@@ -25,7 +25,7 @@
 
 | Pass | Model | Form | Scored? | Right (1–50) | Right (51–60) |
 |---|---|---|---|---|---|
-| **Pass 1** | Plain Llama base (`marine-A-plain-llama-base`) = **version A** | Fill-in | Yes, the official A score | 18 / 50 | 5 / 10 |
+| **Pass 1** | Plain Llama base (`llama-marine-A-base`) = **version A** | Fill-in | Yes, the official A score | 18 / 50 | 5 / 10 |
 | **Pass 2** | Plain Llama base | Question | No: demo of "can't chat yet" | – | – |
 | **Pass 3** | Meta's chat model (`llama3.1:8b`), bonus reference | Question | Yes | 10 / 50 | 2 / 10 |
 
